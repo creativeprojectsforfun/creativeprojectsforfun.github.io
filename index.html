@@ -1,8 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FUN!!!</title>
 
-function openSite(value) {
-  const search = value.trim();
-
-  if (!search) return;
-
-  window.location.href = "https://duckduckgo.com/?q=" + encodeURIComponent(search);
+<style>
+* {
+  box-sizing: border-box;
 }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  color: white;
+  height: 100vh;
+  overflow: hidden;
+  background:
+    linear-gradient(rgba(0,0,0,.48), rgba(0,0,0,.65)),
+    url("https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=2000&q=90")
+    center/cover fixed;
+}
+
+.app {
+  display: flex;
+  height: 100vh;
+}
+
+.sidebar {
+  width: 245px;
+  min-width: 190px;
+  background: rgba(10, 12, 18, .88);
+  backdrop-filter: blur(15px);
+  padding: 25px 15px;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid rgba(255,255,255,.12);
+}
+
+.logo {
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: white;
+  padding: 5px 12px 30px;
+}
+
+.tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tab {
+  border: 0;
+  background: rgba(255,255,255,.07);
+  color: white;
+  padding: 13px;
+  border-radius: 9px;
+  text-align: left;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.tab.active {
+  background: rgba(255,255,255,.2);
+}
+
+.tab:hover, .new-tab:hover {
+  background: rgba(255,255,255,.18);
+}
+
+.new-tab {
+  margin-top: 15px;
+  border: 1px solid rgba(255,255,255,.2);
+  color: white;
+  background: transparent;
+  padding: 12px;
+  border-radius: 9px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.toolbar {
+  padding: 14px;
+  display: flex;
+  gap: 10px;
+  background: rgba(10,12,18,.55);
+  backdrop-filter: blur(12px);
+}
+
+.address {
+  flex: 1;
+  min-width: 0;
+  padding: 13px 18px;
+  border-radius: 30px;
+  border: 1px solid rgba(255,255,255,.2);
+  background: rgba(255,255,255,.12);
+  color: white;
+  outline: none;
+  font-size: 15px;
+}
+
+.address::placeholder {
+  color: rgba(255,255,255,.65);
+}
+
+.go {
+  border: 0;
+  padding: 0 22px;
+  border-radius: 25px;
+  background: white;
+  color: black;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+
+.home {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 25px;
+}
+
+.home h1 {
+  font-size: clamp(55px, 10vw, 100px);
+  letter-spacing: 5px;
+  margin: 0 0 15px;
+  font-weight: 900;
+}
+
+.home p {
+  color: rgba(255,255,255,.8);
+  margin-bottom: 30px;
+}
+
+.home-search {
+  width: min(650px, 90%);
+  display: flex;
+  gap: 10px;
+}
+
+.home-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 17px 22px;
+  border-radius: 30px;
+  border: 1px solid rgba(255,255,255,.3);
+  background: rgba(0,0,0,.35);
+  color: white;
+  outline: none;
+  font-size: 16px;
+}
+
+.home-search button {
+  border: none;
+  border-radius: 30px;
+  padding: 0 25px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.page {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: white;
+}
+
+.notice {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 15px;
+  text-align: center;
+  padding: 25px;
+  background: rgba(10,12,18,.92);
+}
+
+.notice button {
+  padding: 12px 20px;
+  border: 0;
+  border-radius: 25px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+@media(max-width:600px) {
+  .sidebar {
+    width: 145px;
+    min-width: 145px;
+    padding: 15px 8px;
+  }
+
+  .logo {
+    font-size: 23px;
+    padding-left: 5px;
+  }
+
+  .toolbar {
+    padding: 8px;
+  }
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="logo">FUN!!!</div>
+    <div class="tabs" id="tabs"></div>
+    <button class="new-tab" onclick="addTab()">＋ New Tab</button>
+  </aside>
+
+  <main class="main">
+    <div class="toolbar">
+      <input
+        class="address"
+        id="address"
+        placeholder="Search DuckDuckGo or enter a website address..."
+        onkeydown="if(event.key==='Enter') navigate(this.value)"
+      >
+      <button class="go" onclick="navigate(document.getElementById('address').value)">Go</button>
+    </div>
+
+    <div class="content">
+      <section class="home" id="home">
+        <h1>FUN!!!</h1>
+        <p>Search the web. Explore everything.</p>
+
+        <div class="home-search">
+          <input
+            id="search"
+            placeholder="Search anything..."
+            onkeydown="if(event.key==='Enter') navigate(this.value)"
+          >
+          <button onclick="navigate(document.getElementById('search').value)">Search</button>
+        </div>
+      </section>
+
+      <iframe class="page" id="page" style="display:none"></iframe>
+
+      <div class="notice" id="notice">
+        <h2>This website cannot be displayed here.</h2>
+        <p>Some websites block embedded viewing.</p>
+        <button onclick="openExternal()">Open website in a new tab</button>
+        <button onclick="goHome()">Back to FUN!!!</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+let tabs = [
+  { name: "Home", url: "home" }
+];
+
+let activeTab = 0;
+let currentUrl = "";
+
+function renderTabs() {
+  const container = document.getElementById("tabs");
+  container.innerHTML = "";
+
+  tabs.forEach((tab, index) => {
+    const button = document.createElement("button");
+    button.className = "tab" + (index === activeTab ? " active" : "");
+
+    const label = document.createElement("span");
+    label.textContent = tab.name;
+
+    const close = document.createElement("span");
+    close.textContent = index === 0 ? "" : "×";
+    close.onclick = (event) => {
+      event.stopPropagation();
+      closeTab(index);
+    };
+
+    button.append(label, close);
+    button.onclick = () => switchTab(index);
+    container.appendChild(button);
+  });
+}
+
+function addTab() {
+  tabs.push({ name: "New Tab", url: "home" });
+  activeTab = tabs.length - 1;
+  renderTabs();
+  goHome();
+}
+
+function switchTab(index) {
+  activeTab = index;
+  renderTabs();
+
+  if (tabs[index].url === "home") {
+    goHome();
+  } else {
+    showPage(tabs[index].url);
+  }
+}
+
+function closeTab(index) {
+  if (tabs.length === 1) return;
+
+  tabs.splice(index, 1);
+  if (activeTab >= tabs.length) activeTab = tabs.length - 1;
+
+  renderTabs();
+  switchTab(activeTab);
+}
+
+function navigate(value) {
+  value = value.trim();
+  if (!value) return;
+
+  let url;
+
+  if (/^https?:\/\//i.test(value)) {
+    url = value;
+  } else if (/^[\w-]+\.[a-z]{2,}(\/.*)?$/i.test(value)) {
+    url = "https://" + value;
+  } else {
+    url = "https://duckduckgo.com/?q=" + encodeURIComponent(value);
+  }
+
+  tabs[activeTab].url = url;
+  tabs[activeTab].name = value.length > 18
+    ? value.substring(0, 18) + "..."
+    : value;
+
+  renderTabs();
+  showPage(url);
+}
+
+function showPage(url) {
+  currentUrl = url;
+
+  document.getElementById("home").style.display = "none";
+  document.getElementById("notice").style.display = "none";
+
+  const page = document.getElementById("page");
+  page.style.display = "block";
+  page.src = url;
+
+  document.getElementById("address").value = url;
+
+  page.onerror = showNotice;
+  setTimeout(() => {
+    if (currentUrl === url) showNotice();
+  }, 8000);
+}
+
+function showNotice() {
+  document.getElementById("notice").style.display = "flex";
+}
+
+function openExternal() {
+  if (currentUrl) window.open(currentUrl, "_blank", "noopener");
+}
+
+function goHome() {
+  tabs[activeTab].url = "home";
+  tabs[activeTab].name = "Home";
+  renderTabs();
+
+  document.getElementById("home").style.display = "flex";
+  document.getElementById("page").style.display = "none";
+  document.getElementById("notice").style.display = "none";
+  document.getElementById("address").value = "";
+}
+
+renderTabs();
+</script>
+</body>
+</html>
